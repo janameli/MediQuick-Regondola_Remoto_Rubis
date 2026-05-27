@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " — MediQuick" : "MediQuick")</title>
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ── Global ──────────────────────────────────────────────────── */
+        :root {
+            --mq-green:       #16a34a;
+            --mq-green-dark:  #0f5132;
+            --mq-green-light: #f0fdf4;
+            --mq-green-mid:   #dcfce7;
+            --mq-text:        #1e293b;
+            --mq-muted:       #475569;
+            --mq-border:      #e2e8f0;
+            --mq-bg:          #f8fafc;
+            --mq-white:       #ffffff;
+            --mq-radius:      12px;
+            --mq-shadow:      0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+            --mq-shadow-md:   0 4px 12px rgba(0,0,0,0.10);
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', Calibri, 'Helvetica Neue', sans-serif;
+            font-size: 0.9375rem;
+            color: var(--mq-text);
+            background: var(--mq-bg);
+            margin: 0;
+        }
+        h1, h2, h3, h4, h5, h6, .font-inter {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        /* ── Public Navbar ────────────────────────────────────────────── */
+        .mq-navbar {
+            background: var(--mq-white);
+            border-bottom: 1px solid var(--mq-border);
+            box-shadow: var(--mq-shadow);
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .mq-navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .mq-navbar-logo {
+            width: 36px;
+            height: 36px;
+            background: var(--mq-green);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+        .mq-navbar-brand-text {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--mq-green-dark);
+            letter-spacing: -0.3px;
+        }
+        .mq-navbar-brand-text span {
+            color: var(--mq-green);
+        }
+        .mq-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .mq-nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--mq-muted);
+            transition: all 0.15s;
+        }
+        .mq-nav-links a:hover,
+        .mq-nav-links a.active {
+            background: var(--mq-green-light);
+            color: var(--mq-green-dark);
+        }
+        .mq-nav-links a i { font-size: 0.95rem; }
+        .mq-nav-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .mq-nav-avatar {
+            width: 34px;
+            height: 34px;
+            background: var(--mq-green-mid);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--mq-green-dark);
+            font-family: 'Inter', sans-serif;
+        }
+        .mq-nav-username {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--mq-text);
+        }
+        .btn-mq-logout {
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            border-radius: 8px;
+            border: 1px solid var(--mq-border);
+            background: transparent;
+            color: var(--mq-muted);
+            text-decoration: none;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-mq-logout:hover {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+
+        /* ── Page content wrapper ─────────────────────────────────────── */
+        .mq-content {
+            padding: 32px 24px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* ── Buttons ──────────────────────────────────────────────────── */
+        .btn-mq-primary {
+            background: var(--mq-green);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-mq-primary:hover  { background: #15803d; color: white; transform: translateY(-1px); box-shadow: var(--mq-shadow-md); }
+        .btn-mq-primary:active { transform: translateY(0); }
+
+        .btn-mq-outline {
+            background: transparent;
+            color: var(--mq-green);
+            border: 1.5px solid var(--mq-green);
+            padding: 9px 20px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-mq-outline:hover { background: var(--mq-green-light); color: var(--mq-green-dark); }
+
+        /* ── Form controls ────────────────────────────────────────────── */
+        .form-control:focus, .form-select:focus {
+            border-color: var(--mq-green);
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+        }
+        .form-label { font-weight: 500; font-size: 0.9rem; color: var(--mq-text); }
+        .form-text  { color: var(--mq-muted); font-size: 0.82rem; }
+
+        /* ── Cards ────────────────────────────────────────────────────── */
+        .mq-card {
+            background: var(--mq-white);
+            border: 1px solid var(--mq-border);
+            border-radius: var(--mq-radius);
+            box-shadow: var(--mq-shadow);
+            padding: 24px;
+        }
+
+        /* ── Status badges ────────────────────────────────────────────── */
+        .badge-pending   { background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; }
+        .badge-confirmed { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .badge-resolved  { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+        .badge-cancelled { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .badge-active    { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .badge-inactive  { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+        .mq-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ── Tables ───────────────────────────────────────────────────── */
+        .mq-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.9rem;
+        }
+        .mq-table thead th {
+            background: var(--mq-green-dark);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 12px 16px;
+        }
+        .mq-table thead th:first-child { border-radius: 10px 0 0 0; }
+        .mq-table thead th:last-child  { border-radius: 0 10px 0 0; }
+        .mq-table tbody tr { border-bottom: 1px solid var(--mq-border); transition: background 0.1s; }
+        .mq-table tbody tr:hover { background: var(--mq-green-light); }
+        .mq-table tbody td { padding: 12px 16px; color: var(--mq-muted); vertical-align: middle; }
+
+        /* ── Hamburger responsive ─────────────────────────────────────── */
+        .mq-hamburger { display: none; }
+        @@media (max-width: 768px) {
+            .mq-nav-links { display: none; }
+            .mq-nav-links.open { display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: white; border-bottom: 1px solid var(--mq-border); padding: 12px; box-shadow: var(--mq-shadow-md); z-index: 999; }
+            .mq-hamburger { display: flex; background: none; border: none; cursor: pointer; padding: 8px; color: var(--mq-muted); font-size: 1.4rem; }
+            .mq-content { padding: 20px 16px; }
+        }
+    </style>
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+@{
+    var userName  = Context.Session.GetString("UserFullName") ?? "";
+    var userRole  = Context.Session.GetString("UserRole") ?? "";
+    var isLoggedIn = !string.IsNullOrEmpty(userName);
+    var initials  = isLoggedIn && userName.Length > 0
+        ? string.Concat(userName.Split(' ').Where(p => p.Length > 0).Take(2).Select(p => p[0].ToString().ToUpper()))
+        : "";
+    var currentPath = Context.Request.Path.Value ?? "";
+}
+
+<!-- ── Public Top Navbar ──────────────────────────────────────────────── -->
+<nav class="mq-navbar">
+    <a href="/" class="mq-navbar-brand">
+        <div class="mq-navbar-logo"><i class="bi bi-heart-pulse-fill"></i></div>
+        <span class="mq-navbar-brand-text">Medi<span>Quick</span></span>
+    </a>
+
+    <button class="mq-hamburger" onclick="toggleNav()" aria-label="Toggle menu">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <ul class="mq-nav-links" id="navLinks">
+        <li><a href="/" class="@(currentPath == "/" ? "active" : "")"><i class="bi bi-house"></i> Home</a></li>
+        <li><a href="/Guides" class="@(currentPath.StartsWith("/Guides") ? "active" : "")"><i class="bi bi-journal-medical"></i> First-Aid Guides</a></li>
+        <li><a href="/Clinics" class="@(currentPath.StartsWith("/Clinics") ? "active" : "")"><i class="bi bi-hospital"></i> Find Clinics</a></li>
+        <li><a href="/Home/About" class="@(currentPath == "/Home/About" ? "active" : "")"><i class="bi bi-info-circle"></i> About</a></li>
+        @if (isLoggedIn && (userRole == "Admin" || userRole == "HealthWorker"))
+        {
+            <li><a href="/Dashboard" class="@(currentPath.StartsWith("/Dashboard") ? "active" : "")"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        }
+        @if (isLoggedIn && userRole == "Patient")
+        {
+            <li><a href="/Reports/MyReports" class="@(currentPath.StartsWith("/Reports") ? "active" : "")"><i class="bi bi-exclamation-triangle"></i> My Reports</a></li>
+            <li><a href="/Appointments/MyAppointments" class="@(currentPath.StartsWith("/Appointments") ? "active" : "")"><i class="bi bi-calendar-check"></i> My Appointments</a></li>
+        }
+    </ul>
+
+    <div class="mq-nav-user">
+        @if (isLoggedIn)
+        {
+            <div class="mq-nav-avatar" title="@userName">@initials</div>
+            <span class="mq-nav-username d-none d-md-block">@userName</span>
+            <a href="/Account/Logout" class="btn-mq-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+        }
+        else
+        {
+            <a href="/Account/Login" class="btn-mq-outline" style="padding:7px 16px"><i class="bi bi-box-arrow-in-right"></i> Log In</a>
+            <a href="/Account/Register" class="btn-mq-primary" style="padding:7px 16px"><i class="bi bi-person-plus"></i> Register</a>
+        }
+    </div>
+</nav>
+
+<!-- Flash Messages -->
+@await Html.PartialAsync("_Alert")
+
+<!-- Page Content -->
+<main>
+    @RenderBody()
+</main>
+
+<!-- Footer -->
+<footer style="background:#0f5132;color:white;padding:32px 24px;margin-top:60px;">
+    <div style="max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center;">
+        <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                <div style="width:32px;height:32px;background:#16a34a;border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-heart-pulse-fill" style="color:white;font-size:0.9rem;"></i></div>
+                <span style="font-family:'Inter',sans-serif;font-size:1.1rem;font-weight:700;">MediQuick</span>
+            </div>
+            <p style="margin:0;font-size:0.85rem;opacity:0.75;max-width:320px;">Emergency First-Aid Guidance and Clinic Geolocation for Polangui, Albay, Philippines.</p>
+        </div>
+        <div style="display:flex;gap:20px;align-items:center;">
+            <a href="/Home/About" style="font-size:0.82rem;opacity:0.75;color:white;text-decoration:none;display:flex;align-items:center;gap:6px;">
+                <i class="bi bi-heart-fill" style="color:#4ade80;"></i> SDG 3 — Good Health &amp; Well-Being
+            </a>
+            <a href="/Home/About" style="font-size:0.82rem;opacity:0.75;color:white;text-decoration:none;display:flex;align-items:center;gap:6px;">
+                <i class="bi bi-buildings-fill" style="color:#60a5fa;"></i> SDG 11 — Sustainable Cities
+            </a>
+        </div>
+        <div style="font-size:0.8rem;opacity:0.6;">
+            &copy; @DateTime.Now.Year MediQuick &mdash; Polangui, Albay
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function toggleNav() {
+        document.getElementById('navLinks').classList.toggle('open');
+    }
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+@await RenderSectionAsync("ValidationScripts", required: false)
+</body>
+</html>

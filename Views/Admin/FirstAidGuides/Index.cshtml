@@ -1,0 +1,115 @@
+@model List<MediQuick.Models.FirstAidGuide>
+@{ ViewData["Title"] = "First-Aid Guides"; Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+
+<div class="mq-page-header">
+    <div>
+        <h1 class="mq-page-title"><i class="bi bi-journal-medical" style="color:var(--mq-green)"></i> First-Aid Guides</h1>
+        <p class="mq-page-subtitle">@ViewBag.TotalCount guides total</p>
+    </div>
+    <a href="/Admin/FirstAidGuides/Create" class="btn-mq btn-mq-primary"><i class="bi bi-plus-circle"></i> Add New Guide</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <div style="flex:1;min-width:180px;">
+        <label class="form-label mb-1" style="font-size:0.78rem;">Search</label>
+        <input name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Search by title…" />
+    </div>
+    <div style="min-width:160px;">
+        <label class="form-label mb-1" style="font-size:0.78rem;">Category</label>
+        <select name="category" class="form-select form-select-sm">
+            <option value="">All Categories</option>
+            @foreach (var cat in (string[])ViewBag.Categories) {
+                <option value="@cat" selected="@(ViewBag.Category == cat ? "selected" : null)">@cat</option>
+            }
+        </select>
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:8px;">
+        <button type="submit" class="btn-mq btn-mq-primary btn-mq-sm"><i class="bi bi-search"></i> Filter</button>
+        <a href="/Admin/FirstAidGuides" class="btn-mq btn-mq-secondary btn-mq-sm"><i class="bi bi-x"></i> Clear</a>
+    </div>
+</form>
+
+<div class="mq-card">
+    <div style="overflow-x:auto;">
+        <table class="mq-table">
+            <thead><tr>
+                <th>Title</th><th>Category</th><th>Last Updated</th><th>Status</th><th style="text-align:right;">Actions</th>
+            </tr></thead>
+            <tbody>
+            @if (!Model.Any()) {
+                <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--mq-muted);">
+                    <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px;opacity:0.35"></i>No guides found.
+                </td></tr>
+            }
+            @foreach (var g in Model) {
+                <tr>
+                    <td style="font-weight:500;color:var(--mq-text);max-width:260px;">
+                        <a href="/Admin/FirstAidGuides/Details/@g.Id" style="color:var(--mq-text);text-decoration:none;">@g.Title</a>
+                    </td>
+                    <td><span class="mq-badge badge-confirmed">@g.Category</span></td>
+                    <td style="font-size:0.82rem;">@g.LastUpdated.ToLocalTime().ToString("MMM d, yyyy")</td>
+                    <td><span class="mq-badge @(g.IsActive ? "badge-active" : "badge-inactive")">@(g.IsActive ? "Active" : "Inactive")</span></td>
+                    <td style="text-align:right;">
+                        <div style="display:flex;gap:6px;justify-content:flex-end;">
+                            <a href="/Admin/FirstAidGuides/Details/@g.Id" class="btn-mq btn-mq-secondary btn-mq-xs"><i class="bi bi-eye"></i></a>
+                            <a href="/Admin/FirstAidGuides/Edit/@g.Id" class="btn-mq btn-mq-secondary btn-mq-xs"><i class="bi bi-pencil"></i></a>
+                            @if (g.IsActive) {
+                                <button type="button" class="btn-mq btn-mq-danger btn-mq-xs" onclick="confirmDelete(@g.Id,'@g.Title.Replace("'","\\'")')"><i class="bi bi-trash"></i></button>
+                            } else {
+                                <form method="post" action="/Admin/FirstAidGuides/Restore/@g.Id" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-mq btn-mq-secondary btn-mq-xs"><i class="bi bi-arrow-counterclockwise"></i></button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if ((int)ViewBag.TotalPages > 1) {
+        <div class="mq-pagination">
+            <span class="mq-pagination-info">Page @ViewBag.Page of @ViewBag.TotalPages (@ViewBag.TotalCount total)</span>
+            <nav><ul class="pagination pagination-sm mb-0">
+                @for (int p = 1; p <= (int)ViewBag.TotalPages; p++) {
+                    <li class="page-item @(p == (int)ViewBag.Page ? "active" : "")">
+                        <a class="page-link" href="?search=@ViewBag.Search&category=@ViewBag.Category&page=@p">@p</a>
+                    </li>
+                }
+            </ul></nav>
+        </div>
+    }
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px;border:none;">
+            <div class="modal-header" style="border-bottom:1px solid #f1f5f9;">
+                <h5 class="modal-title" style="font-family:'Inter',sans-serif;font-size:1rem;"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Deactivate Guide</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="color:var(--mq-muted);">
+                Are you sure you want to deactivate <strong id="guideName"></strong>? It will no longer be visible to users but can be restored later.
+            </div>
+            <div class="modal-footer" style="border-top:1px solid #f1f5f9;">
+                <button type="button" class="btn-mq btn-mq-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="post" style="display:inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-mq btn-mq-danger"><i class="bi bi-trash"></i> Deactivate</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function confirmDelete(id, name) {
+    document.getElementById('guideName').textContent = name;
+    document.getElementById('deleteForm').action = '/Admin/FirstAidGuides/Delete/' + id;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+}

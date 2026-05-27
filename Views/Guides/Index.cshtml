@@ -1,0 +1,337 @@
+@model List<MediQuick.Models.FirstAidGuide>
+@{
+    ViewData["Title"] = "First-Aid Guides";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var activeCategory = ViewBag.Category as string ?? "All";
+    var searchTerm     = ViewBag.Search   as string ?? "";
+    var categories     = ViewBag.Categories as string[] ?? Array.Empty<string>();
+
+    // Color map per category
+    var catColors = new Dictionary<string, (string bg, string text, string border, string icon)>
+    {
+        ["Burns"]     = ("#fef2f2","#991b1b","#fecaca","bi-fire"),
+        ["Choking"]   = ("#fff7ed","#9a3412","#fed7aa","bi-lungs"),
+        ["Fractures"] = ("#f0f9ff","#075985","#bae6fd","bi-bandaid"),
+        ["Bleeding"]  = ("#fdf2f8","#86198f","#f0abfc","bi-droplet"),
+        ["Drowning"]  = ("#eff6ff","#1e40af","#bfdbfe","bi-water"),
+        ["Poisoning"] = ("#f0fdf4","#14532d","#86efac","bi-exclamation-diamond"),
+        ["Disaster"]  = ("#fffbeb","#78350f","#fde68a","bi-cloud-lightning"),
+        ["Fever"]     = ("#fef3c7","#92400e","#fcd34d","bi-thermometer-high"),
+    };
+    (string bg, string text, string border, string icon) GetColor(string cat)
+        => catColors.TryGetValue(cat, out var c) ? c : ("#f1f5f9","#334155","#cbd5e1","bi-heart-pulse");
+
+    var catTabColors = new Dictionary<string, string>
+    {
+        ["Burns"]     = "#dc2626",
+        ["Choking"]   = "#ea580c",
+        ["Fractures"] = "#0284c7",
+        ["Bleeding"]  = "#c026d3",
+        ["Drowning"]  = "#2563eb",
+        ["Poisoning"] = "#16a34a",
+        ["Disaster"]  = "#d97706",
+        ["Fever"]     = "#b45309",
+    };
+}
+
+@section Styles {
+<style>
+    /* ── Hero ──────────────────────────────────────────────────────── */
+    .guide-hero {
+        background: linear-gradient(135deg, #0f5132 0%, #16a34a 60%, #4ade80 100%);
+        color: white;
+        padding: 52px 24px 80px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .guide-hero::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .guide-hero-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,255,255,0.25);
+        padding: 5px 14px; border-radius: 20px;
+        font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em;
+        text-transform: uppercase; margin-bottom: 14px;
+    }
+    .guide-hero h1 {
+        font-family: 'Inter', sans-serif;
+        font-size: clamp(1.6rem, 4vw, 2.4rem);
+        font-weight: 800; margin: 0 0 10px;
+        letter-spacing: -0.5px;
+    }
+    .guide-hero p { margin: 0 0 28px; opacity: 0.88; font-size: 1rem; max-width: 520px; margin-left: auto; margin-right: auto; }
+    .guide-search-wrap {
+        max-width: 520px; margin: 0 auto;
+        background: white; border-radius: 14px;
+        display: flex; overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .guide-search-wrap input {
+        flex: 1; border: none; outline: none;
+        padding: 14px 18px; font-size: 0.95rem; color: #1e293b;
+        font-family: 'Segoe UI', Calibri, sans-serif;
+    }
+    .guide-search-btn {
+        background: #16a34a; border: none; padding: 0 22px;
+        color: white; font-size: 1.1rem; cursor: pointer;
+        transition: background 0.15s;
+    }
+    .guide-search-btn:hover { background: #15803d; }
+
+    /* ── Content Area ───────────────────────────────────────────────── */
+    .guide-main {
+        max-width: 1180px; margin: 0 auto; padding: 0 20px 60px;
+        transform: translateY(-32px);
+    }
+
+    /* ── Category Tabs ──────────────────────────────────────────────── */
+    .cat-tabs-wrap {
+        background: white; border-radius: 14px;
+        padding: 16px 20px; margin-bottom: 28px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border: 1px solid #e2e8f0;
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .cat-tabs-label {
+        font-family: 'Inter', sans-serif; font-size: 0.75rem;
+        font-weight: 700; color: #94a3b8; text-transform: uppercase;
+        letter-spacing: 0.07em; margin-right: 4px;
+    }
+    .cat-tab {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 7px 16px; border-radius: 30px;
+        font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 600;
+        text-decoration: none; transition: all 0.15s; border: 1.5px solid transparent;
+        background: #f8fafc; color: #475569; border-color: #e2e8f0;
+        cursor: pointer;
+    }
+    .cat-tab:hover  { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.1); }
+    .cat-tab.active { color: white; border-color: transparent; box-shadow: 0 3px 10px rgba(0,0,0,0.18); }
+    .cat-tab i { font-size: 0.9rem; }
+
+    /* ── Results Bar ────────────────────────────────────────────────── */
+    .results-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 20px; flex-wrap: wrap; gap: 8px;
+    }
+    .results-count { font-size: 0.875rem; color: #64748b; }
+    .results-count strong { color: #1e293b; font-family: 'Inter', sans-serif; }
+
+    /* ── Guide Cards Grid ───────────────────────────────────────────── */
+    .guides-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+    @@media (max-width: 960px)  { .guides-grid { grid-template-columns: repeat(2, 1fr); } }
+    @@media (max-width: 600px)  { .guides-grid { grid-template-columns: 1fr; } }
+
+    /* ── Guide Card ─────────────────────────────────────────────────── */
+    .guide-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        transition: all 0.2s;
+        display: flex; flex-direction: column;
+    }
+    .guide-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+        border-color: #cbd5e1;
+    }
+    .guide-card-header {
+        padding: 20px 20px 14px;
+        display: flex; align-items: flex-start;
+        justify-content: space-between; gap: 10px;
+    }
+    .guide-cat-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 4px 11px; border-radius: 20px;
+        font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 700;
+        letter-spacing: 0.04em; text-transform: uppercase;
+        border: 1px solid transparent; flex-shrink: 0;
+    }
+    .guide-cat-icon {
+        width: 40px; height: 40px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem; flex-shrink: 0;
+    }
+    .guide-card-body { padding: 0 20px 16px; flex: 1; }
+    .guide-card-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.975rem; font-weight: 700;
+        color: #1e293b; margin: 0 0 8px;
+        line-height: 1.4;
+    }
+    .guide-card-preview {
+        font-size: 0.85rem; color: #64748b;
+        line-height: 1.6; margin: 0;
+    }
+    .guide-card-footer {
+        padding: 14px 20px;
+        border-top: 1px solid #f1f5f9;
+        display: flex; align-items: center;
+        justify-content: space-between; gap: 8px;
+    }
+    .guide-steps-count {
+        font-size: 0.78rem; color: #94a3b8;
+        display: flex; align-items: center; gap: 4px;
+    }
+    .btn-guide-detail {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 7px 16px; border-radius: 8px;
+        background: #f0fdf4; color: #16a34a;
+        border: 1.5px solid #bbf7d0;
+        font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 700;
+        text-decoration: none; transition: all 0.15s;
+    }
+    .btn-guide-detail:hover {
+        background: #16a34a; color: white; border-color: #16a34a;
+    }
+
+    /* ── Empty State ────────────────────────────────────────────────── */
+    .guide-empty {
+        grid-column: 1 / -1;
+        text-align: center; padding: 80px 20px;
+        background: white; border-radius: 14px;
+        border: 1px dashed #cbd5e1;
+    }
+    .guide-empty-icon { font-size: 3.5rem; opacity: 0.2; display: block; margin-bottom: 12px; }
+</style>
+}
+
+<!-- ── Hero Section ──────────────────────────────────────────────── -->
+<section class="guide-hero">
+    <div style="position:relative;z-index:1;">
+        <div class="guide-hero-badge">
+            <i class="bi bi-journal-medical"></i> Emergency Reference
+        </div>
+        <h1>First-Aid Guides</h1>
+        <p>Step-by-step emergency guidance for Polangui residents. No login required.</p>
+        <form method="get" action="/Guides" style="margin:0;">
+            <input type="hidden" name="category" value="@activeCategory" />
+            <div class="guide-search-wrap">
+                <input type="text" name="search" value="@searchTerm"
+                       placeholder="Search guides (e.g. burns, bleeding, fever)…" autocomplete="off" />
+                <button type="submit" class="guide-search-btn" aria-label="Search">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- ── Main Content ──────────────────────────────────────────────── -->
+<div class="guide-main">
+
+    <!-- Category Tabs -->
+    <div class="cat-tabs-wrap">
+        <span class="cat-tabs-label"><i class="bi bi-funnel"></i> Filter</span>
+        <a href="/Guides@(!string.IsNullOrEmpty(searchTerm) ? $"?search={Uri.EscapeDataString(searchTerm)}" : "")"
+           class="cat-tab @(activeCategory == "All" ? "active" : "")"
+           style="@(activeCategory == "All" ? "background:#0f5132;" : "")">
+            <i class="bi bi-grid-3x3-gap"></i> All
+        </a>
+        @foreach (var cat in categories)
+        {
+            var color = catTabColors.TryGetValue(cat, out var c) ? c : "#16a34a";
+            var cc = GetColor(cat);
+            <a href="/Guides?category=@Uri.EscapeDataString(cat)@(!string.IsNullOrEmpty(searchTerm) ? $"&search={Uri.EscapeDataString(searchTerm)}" : "")"
+               class="cat-tab @(activeCategory == cat ? "active" : "")"
+               style="@(activeCategory == cat ? $"background:{color};" : $"color:{color};border-color:{cc.border};background:{cc.bg}20;")">
+                <i class="bi @cc.icon"></i> @cat
+            </a>
+        }
+    </div>
+
+    <!-- Results bar -->
+    <div class="results-bar">
+        <div class="results-count">
+            Showing <strong>@Model.Count</strong> guide@(Model.Count != 1 ? "s" : "")
+            @if (activeCategory != "All") { <span> in <strong>@activeCategory</strong></span> }
+            @if (!string.IsNullOrEmpty(searchTerm)) { <span> matching "<strong>@searchTerm</strong>"</span> }
+        </div>
+        @if (!string.IsNullOrEmpty(searchTerm) || activeCategory != "All")
+        {
+            <a href="/Guides" style="font-size:0.82rem;color:#94a3b8;text-decoration:none;display:flex;align-items:center;gap:4px;">
+                <i class="bi bi-x-circle"></i> Clear filters
+            </a>
+        }
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="guides-grid">
+        @if (!Model.Any())
+        {
+            <div class="guide-empty">
+                <i class="bi bi-search guide-empty-icon"></i>
+                <h3 style="font-family:'Inter',sans-serif;font-size:1.1rem;color:#475569;margin-bottom:8px;">No guides found</h3>
+                <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:20px;">
+                    @if (!string.IsNullOrEmpty(searchTerm))
+                    { <text>No results for "@searchTerm". Try a different keyword.</text> }
+                    else { <text>No guides available in this category yet.</text> }
+                </p>
+                <a href="/Guides" style="display:inline-flex;align-items:center;gap:6px;padding:9px 20px;background:#16a34a;color:white;border-radius:9px;font-family:'Inter',sans-serif;font-weight:700;text-decoration:none;font-size:0.875rem;">
+                    <i class="bi bi-arrow-left"></i> View all guides
+                </a>
+            </div>
+        }
+
+        @foreach (var guide in Model)
+        {
+            var gc     = GetColor(guide.Category);
+            var previewSteps = guide.Steps
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => s.TrimStart('0','1','2','3','4','5','6','7','8','9','.',' ').Trim())
+                .Where(s => s.Length > 0)
+                .FirstOrDefault() ?? "";
+            var preview = previewSteps.Length > 100 ? previewSteps[..100] + "…" : previewSteps;
+            var stepCount = guide.Steps.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+                .Count(s => s.Trim().Length > 0);
+
+            <article class="guide-card">
+                <div class="guide-card-header">
+                    <div>
+                        <span class="guide-cat-badge"
+                              style="background:@gc.bg;color:@gc.text;border-color:@gc.border;">
+                            <i class="bi @gc.icon"></i> @guide.Category
+                        </span>
+                    </div>
+                    <div class="guide-cat-icon" style="background:@gc.bg;">
+                        <i class="bi @gc.icon" style="color:@gc.text;"></i>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(guide.ImageUrl))
+                {
+                    <div style="padding: 0 20px 14px;">
+                        <img src="@guide.ImageUrl" alt="@guide.Title"
+                             style="width:100%;height:140px;object-fit:cover;border-radius:10px;" />
+                    </div>
+                }
+
+                <div class="guide-card-body">
+                    <h2 class="guide-card-title">@guide.Title</h2>
+                    <p class="guide-card-preview">@preview</p>
+                </div>
+
+                <div class="guide-card-footer">
+                    <span class="guide-steps-count">
+                        <i class="bi bi-list-ol"></i> @stepCount step@(stepCount != 1 ? "s" : "")
+                    </span>
+                    <a href="/Guides/Details/@guide.Id" class="btn-guide-detail">
+                        View Guide <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+        }
+    </div>
+
+</div>

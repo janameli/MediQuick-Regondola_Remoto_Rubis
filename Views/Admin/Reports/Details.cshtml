@@ -1,0 +1,90 @@
+@model MediQuick.Models.EmergencyReport
+@{ ViewData["Title"] = $"Report #{Model.Id}"; Layout = "~/Views/Shared/_AdminLayout.cshtml"; bool hasGeo = Model.Latitude.HasValue && Model.Longitude.HasValue; }
+
+<div class="mq-page-header">
+    <div>
+        <h1 class="mq-page-title"><i class="bi bi-exclamation-triangle" style="color:#d97706"></i> Emergency Report #@Model.Id</h1>
+        <p class="mq-page-subtitle"><a href="/Admin/Reports" style="color:var(--mq-green);text-decoration:none;">Reports</a> / Report #@Model.Id</p>
+    </div>
+    <a href="/Admin/Reports" class="btn-mq btn-mq-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        <div class="mq-card mb-3">
+            <div class="mq-card-header"><h3><i class="bi bi-file-text" style="color:var(--mq-green)"></i> Report Details</h3></div>
+            <div class="mq-card-body">
+                <div style="margin-bottom:20px;">
+                    <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--mq-muted);margin-bottom:6px;">Description</div>
+                    <div style="font-size:0.95rem;color:var(--mq-text);line-height:1.7;background:var(--mq-bg);padding:14px;border-radius:8px;border:1px solid var(--mq-border);">@Model.Description</div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--mq-muted);margin-bottom:4px;">Reporter</div>
+                        <div style="font-weight:500;color:var(--mq-text);">@(Model.User?.FullName ?? "Unknown")</div>
+                        <div style="font-size:0.82rem;color:var(--mq-muted);">@(Model.User?.Email ?? "")</div>
+                    </div>
+                    <div class="col-6">
+                        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--mq-muted);margin-bottom:4px;">Location</div>
+                        <div style="font-size:0.9rem;color:var(--mq-text);">@(Model.LocationName ?? "Not specified")</div>
+                        @if (hasGeo) { <div style="font-size:0.78rem;color:var(--mq-muted);">@Model.Latitude, @Model.Longitude</div> }
+                    </div>
+                    <div class="col-6">
+                        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--mq-muted);margin-bottom:4px;">Reported At</div>
+                        <div style="font-size:0.9rem;color:var(--mq-text);">@Model.ReportedAt.ToLocalTime().ToString("MMMM d, yyyy h:mm tt")</div>
+                    </div>
+                    <div class="col-6">
+                        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--mq-muted);margin-bottom:4px;">Current Status</div>
+                        <span class="mq-badge @(Model.Status == "Pending" ? "badge-pending" : "badge-resolved")">@Model.Status</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (hasGeo) {
+            <div class="mq-card mb-3">
+                <div class="mq-card-header"><h3><i class="bi bi-geo-alt" style="color:var(--mq-green)"></i> Location Map</h3></div>
+                <div id="reportMap" style="height:280px;border-radius:0 0 12px 12px;"></div>
+            </div>
+        }
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="mq-card">
+            <div class="mq-card-header"><h3><i class="bi bi-arrow-repeat" style="color:var(--mq-green)"></i> Update Status</h3></div>
+            <div class="mq-card-body">
+                <p style="font-size:0.875rem;color:var(--mq-muted);margin-bottom:16px;">Change the status of this emergency report. All status changes are logged.</p>
+                <form method="post" action="/Admin/Reports/UpdateStatus/@Model.Id">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">New Status</label>
+                        <select name="newStatus" class="form-select">
+                            <option value="Pending"  selected="@(Model.Status == "Pending"  ? "selected" : null)">Pending</option>
+                            <option value="Resolved" selected="@(Model.Status == "Resolved" ? "selected" : null)">Resolved</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-mq btn-mq-primary" style="width:100%;justify-content:center;">
+                        <i class="bi bi-check-circle"></i> Save Status
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (hasGeo) {
+@section Styles {
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+}
+@section Scripts {
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var map = L.map('reportMap').setView([@Model.Latitude, @Model.Longitude], 15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors' }).addTo(map);
+L.marker([@Model.Latitude, @Model.Longitude])
+    .addTo(map)
+    .bindPopup('<strong>Emergency Location</strong><br>@Html.Raw(Model.LocationName?.Replace("'", "\\'") ?? "Location reported")')
+    .openPopup();
+</script>
+}
+}

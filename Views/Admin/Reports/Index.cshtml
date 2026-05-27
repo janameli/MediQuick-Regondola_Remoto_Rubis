@@ -1,0 +1,70 @@
+@model List<MediQuick.Models.EmergencyReport>
+@{ ViewData["Title"] = "Emergency Reports"; Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+
+<div class="mq-page-header">
+    <div>
+        <h1 class="mq-page-title"><i class="bi bi-exclamation-triangle" style="color:#d97706"></i> Emergency Reports</h1>
+        <p class="mq-page-subtitle">@ViewBag.TotalCount report(s) found</p>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <div>
+        <label class="form-label mb-1" style="font-size:0.78rem;">Status</label>
+        <select name="status" class="form-select form-select-sm" style="min-width:140px;">
+            <option value="All" selected="@(ViewBag.Status == "All" || ViewBag.Status == null ? "selected" : null)">All Statuses</option>
+            <option value="Pending"  selected="@(ViewBag.Status == "Pending"  ? "selected" : null)">Pending</option>
+            <option value="Resolved" selected="@(ViewBag.Status == "Resolved" ? "selected" : null)">Resolved</option>
+        </select>
+    </div>
+    <div>
+        <label class="form-label mb-1" style="font-size:0.78rem;">From Date</label>
+        <input type="date" name="from" value="@ViewBag.From" class="form-control form-control-sm" />
+    </div>
+    <div>
+        <label class="form-label mb-1" style="font-size:0.78rem;">To Date</label>
+        <input type="date" name="to" value="@ViewBag.To" class="form-control form-control-sm" />
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:8px;">
+        <button type="submit" class="btn-mq btn-mq-primary btn-mq-sm"><i class="bi bi-search"></i> Filter</button>
+        <a href="/Admin/Reports" class="btn-mq btn-mq-secondary btn-mq-sm"><i class="bi bi-x"></i> Clear</a>
+    </div>
+</form>
+
+<div class="mq-card">
+    <div style="overflow-x:auto;">
+        <table class="mq-table">
+            <thead><tr><th>#</th><th>Reporter</th><th>Description</th><th>Location</th><th>Reported</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+            @if (!Model.Any()) {
+                <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--mq-muted);">
+                    <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px;opacity:0.35"></i>No reports found.
+                </td></tr>
+            }
+            @foreach (var r in Model) {
+                <tr>
+                    <td style="font-size:0.8rem;color:var(--mq-muted);">#@r.Id</td>
+                    <td style="font-weight:500;color:var(--mq-text);white-space:nowrap;">@(r.User?.FullName ?? "—")</td>
+                    <td style="max-width:220px;font-size:0.875rem;" title="@r.Description">@(r.Description.Length > 80 ? r.Description[..80] + "…" : r.Description)</td>
+                    <td style="font-size:0.82rem;color:var(--mq-muted);">@(r.LocationName ?? "—")</td>
+                    <td style="white-space:nowrap;font-size:0.82rem;">@r.ReportedAt.ToLocalTime().ToString("MMM d, yyyy")</td>
+                    <td><span class="mq-badge @(r.Status == "Pending" ? "badge-pending" : "badge-resolved")"><i class="bi @(r.Status == "Pending" ? "bi-clock" : "bi-check-circle")"></i> @r.Status</span></td>
+                    <td><a href="/Admin/Reports/Details/@r.Id" class="btn-mq btn-mq-secondary btn-mq-xs"><i class="bi bi-eye"></i> View</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if ((int)ViewBag.TotalPages > 1) {
+        <div class="mq-pagination">
+            <span class="mq-pagination-info">Page @ViewBag.Page of @ViewBag.TotalPages</span>
+            <nav><ul class="pagination pagination-sm mb-0">
+                @for (int p = 1; p <= (int)ViewBag.TotalPages; p++) {
+                    <li class="page-item @(p == (int)ViewBag.Page ? "active" : "")">
+                        <a class="page-link" href="?status=@ViewBag.Status&from=@ViewBag.From&to=@ViewBag.To&page=@p">@p</a>
+                    </li>
+                }
+            </ul></nav>
+        </div>
+    }
+</div>

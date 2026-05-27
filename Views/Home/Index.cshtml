@@ -1,0 +1,189 @@
+@{
+    ViewData["Title"] = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isLoggedIn = Context.Session.GetString("UserFullName") != null;
+    var userRole   = Context.Session.GetString("UserRole") ?? "";
+}
+
+@section Styles {
+<style>
+    /* ── Hero ───────────────────────────────────────────────────── */
+    .home-hero {
+        background: linear-gradient(140deg, #0f5132 0%, #16a34a 55%, #4ade80 100%);
+        color: white; min-height: 540px;
+        display: flex; align-items: center;
+        padding: 60px 24px; position: relative; overflow: hidden;
+    }
+    .home-hero::before {
+        content:''; position:absolute; inset:0;
+        background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .home-hero-inner { max-width:1180px; margin:0 auto; position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:40px; flex-wrap:wrap; width:100%; }
+    .home-hero-text { max-width:560px; }
+    .hero-eyebrow { display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);padding:5px 14px;border-radius:20px;font-size:0.78rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:16px; }
+    .hero-title { font-family:'Inter',sans-serif;font-size:clamp(2rem,5vw,3rem);font-weight:800;margin:0 0 16px;letter-spacing:-1px;line-height:1.15; }
+    .hero-title span { color:#bbf7d0; }
+    .hero-sub { font-size:1.05rem;opacity:0.9;margin:0 0 32px;line-height:1.7;max-width:480px; }
+    .hero-actions { display:flex;gap:12px;flex-wrap:wrap; }
+    .btn-hero-primary { display:inline-flex;align-items:center;gap:8px;padding:13px 26px;background:white;color:#0f5132;border-radius:10px;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:800;text-decoration:none;transition:all 0.15s;box-shadow:0 4px 14px rgba(0,0,0,0.15); }
+    .btn-hero-primary:hover { transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2);color:#0f5132; }
+    .btn-hero-outline { display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:rgba(255,255,255,0.12);color:white;border:1.5px solid rgba(255,255,255,0.35);border-radius:10px;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:700;text-decoration:none;transition:all 0.15s; }
+    .btn-hero-outline:hover { background:rgba(255,255,255,0.2);color:white; }
+
+    /* ── Hero illustration box ──────────────────────────────────── */
+    .hero-card-preview {
+        background:rgba(255,255,255,0.1);backdrop-filter:blur(8px);
+        border:1px solid rgba(255,255,255,0.2);border-radius:18px;
+        padding:24px;min-width:280px;max-width:320px;
+    }
+    .hero-stat { display:flex;align-items:center;gap:14px;margin-bottom:16px; }
+    .hero-stat:last-child { margin-bottom:0; }
+    .hero-stat-icon { width:44px;height:44px;background:rgba(255,255,255,0.15);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0; }
+    .hero-stat-val { font-family:'Inter',sans-serif;font-size:1.4rem;font-weight:800;color:white; }
+    .hero-stat-label { font-size:0.8rem;opacity:0.8; }
+
+    /* ── Features section ───────────────────────────────────────── */
+    .features-section { padding:72px 24px;background:#f8fafc; }
+    .features-inner { max-width:1180px;margin:0 auto; }
+    .section-eyebrow { font-family:'Inter',sans-serif;font-size:0.75rem;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;text-align:center; }
+    .section-title { font-family:'Inter',sans-serif;font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800;color:#1e293b;text-align:center;margin:0 0 8px;letter-spacing:-0.4px; }
+    .section-sub { color:#64748b;text-align:center;font-size:1rem;margin:0 0 48px;max-width:520px;margin-left:auto;margin-right:auto; }
+    .features-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:24px; }
+    @@media(max-width:768px) { .features-grid{grid-template-columns:1fr;} }
+    .feature-card { background:white;border:1px solid #e2e8f0;border-radius:16px;padding:28px;text-align:center;transition:all 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.05); }
+    .feature-card:hover { transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,0.1);border-color:#cbd5e1; }
+    .feature-icon { width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 16px; }
+    .feature-title { font-family:'Inter',sans-serif;font-size:1rem;font-weight:700;color:#1e293b;margin-bottom:8px; }
+    .feature-desc { color:#64748b;font-size:0.875rem;line-height:1.6;margin:0 0 20px; }
+    .feature-link { display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;font-size:0.85rem;font-weight:700;color:#16a34a;text-decoration:none;transition:gap 0.15s; }
+    .feature-link:hover { gap:10px;color:#15803d; }
+
+    /* ── How it works ───────────────────────────────────────────── */
+    .how-section { padding:72px 24px;background:white; }
+    .how-grid { max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;text-align:center; }
+    @@media(max-width:640px) { .how-grid{grid-template-columns:1fr;} }
+    .how-step-num { width:48px;height:48px;background:#0f5132;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-size:1.1rem;font-weight:800;margin:0 auto 14px; }
+    .how-step-title { font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:700;color:#1e293b;margin-bottom:6px; }
+    .how-step-desc { font-size:0.875rem;color:#64748b;line-height:1.6; }
+
+    /* ── CTA strip ──────────────────────────────────────────────── */
+    .cta-section { background:linear-gradient(135deg,#0f5132,#16a34a);color:white;padding:60px 24px;text-align:center; }
+    .cta-title { font-family:'Inter',sans-serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:800;margin:0 0 12px; }
+    .cta-sub { opacity:0.88;margin:0 0 28px;font-size:0.95rem; }
+    .btn-cta-white { display:inline-flex;align-items:center;gap:8px;padding:13px 28px;background:white;color:#0f5132;border-radius:10px;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:800;text-decoration:none;transition:all 0.15s;box-shadow:0 4px 14px rgba(0,0,0,0.15); }
+    .btn-cta-white:hover { transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2);color:#0f5132; }
+</style>
+}
+
+<!-- ── Hero ──────────────────────────────────────────────────────── -->
+<section class="home-hero">
+    <div class="home-hero-inner">
+        <div class="home-hero-text">
+            <div class="hero-eyebrow"><i class="bi bi-heart-pulse-fill"></i> MediQuick — Polangui, Albay</div>
+            <h1 class="hero-title">
+                Emergency <span>First-Aid</span><br>Guidance &amp; Clinic<br>Locator
+            </h1>
+            <p class="hero-sub">
+                Instant access to first-aid guides and nearby clinics for residents
+                of Polangui, Albay. Free, fast, and available 24/7 — no login needed.
+            </p>
+            <div class="hero-actions">
+                <a href="/Guides" class="btn-hero-primary">
+                    <i class="bi bi-journal-medical"></i> View First-Aid Guides
+                </a>
+                <a href="/Clinics" class="btn-hero-outline">
+                    <i class="bi bi-hospital"></i> Find Clinics
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-card-preview d-none d-lg-block">
+            <div style="font-family:'Inter',sans-serif;font-size:0.72rem;font-weight:700;opacity:0.65;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px;">At a Glance</div>
+            <div class="hero-stat">
+                <div class="hero-stat-icon"><i class="bi bi-journal-medical"></i></div>
+                <div><div class="hero-stat-val">8</div><div class="hero-stat-label">First-Aid Categories</div></div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-icon"><i class="bi bi-hospital"></i></div>
+                <div><div class="hero-stat-val">5+</div><div class="hero-stat-label">Clinics in Polangui</div></div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-icon"><i class="bi bi-geo-alt"></i></div>
+                <div><div class="hero-stat-val">Free</div><div class="hero-stat-label">No Login Required</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Features ──────────────────────────────────────────────────── -->
+<section class="features-section">
+    <div class="features-inner">
+        <p class="section-eyebrow"><i class="bi bi-stars"></i> What MediQuick Offers</p>
+        <h2 class="section-title">Everything you need in an emergency</h2>
+        <p class="section-sub">Designed for residents of remote barangays in Polangui who need quick access to health information.</p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon" style="background:#fef2f2;color:#dc2626;"><i class="bi bi-journal-medical"></i></div>
+                <h3 class="feature-title">First-Aid Guides</h3>
+                <p class="feature-desc">Step-by-step instructions for Burns, Choking, Fractures, Bleeding, Drowning, Poisoning, Disasters, and Fever.</p>
+                <a href="/Guides" class="feature-link">Browse Guides <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:#f0fdf4;color:#16a34a;"><i class="bi bi-hospital-fill"></i></div>
+                <h3 class="feature-title">Clinic Locator</h3>
+                <p class="feature-desc">Find nearby health centers and barangay clinics in Polangui on an interactive map with directions.</p>
+                <a href="/Clinics" class="feature-link">Find Clinics <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:#eff6ff;color:#2563eb;"><i class="bi bi-calendar-check-fill"></i></div>
+                <h3 class="feature-title">Appointment Booking</h3>
+                <p class="feature-desc">Register to book clinic appointments online. Track your booking status and get notified when confirmed.</p>
+                @if (!isLoggedIn) {
+                    <a href="/Account/Register" class="feature-link">Register Free <i class="bi bi-arrow-right"></i></a>
+                } else {
+                    <a href="/Appointments/Book" class="feature-link">Book Now <i class="bi bi-arrow-right"></i></a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── How it works ───────────────────────────────────────────────── -->
+<section class="how-section">
+    <div style="max-width:1180px;margin:0 auto;">
+        <p class="section-eyebrow"><i class="bi bi-signpost-2"></i> How It Works</p>
+        <h2 class="section-title">Three steps to safety</h2>
+        <p class="section-sub" style="margin-bottom:40px;">MediQuick helps you act fast when it matters most.</p>
+
+        <div class="how-grid">
+            <div>
+                <div class="how-step-num">1</div>
+                <h4 class="how-step-title">Identify the Emergency</h4>
+                <p class="how-step-desc">Select the type of emergency from our guide categories — burns, choking, fractures, and more.</p>
+            </div>
+            <div>
+                <div class="how-step-num">2</div>
+                <h4 class="how-step-title">Follow the Steps</h4>
+                <p class="how-step-desc">Read clear, numbered first-aid instructions written for non-medical users in any barangay.</p>
+            </div>
+            <div>
+                <div class="how-step-num">3</div>
+                <h4 class="how-step-title">Find the Nearest Clinic</h4>
+                <p class="how-step-desc">Use the clinic locator map to find the nearest health center and get directions instantly.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────────────── -->
+@if (!isLoggedIn)
+{
+    <section class="cta-section">
+        <h2 class="cta-title">Create a free account to book appointments</h2>
+        <p class="cta-sub">Register in minutes. Submit emergency reports and book clinic visits — all from your phone.</p>
+        <a href="/Account/Register" class="btn-cta-white">
+            <i class="bi bi-person-plus-fill"></i> Register for Free
+        </a>
+    </section>
+}

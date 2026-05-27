@@ -1,0 +1,90 @@
+@model MediQuick.Models.AppointmentRequest
+@{ ViewData["Title"] = "Book Appointment"; Layout = "~/Views/Shared/_Layout.cshtml"; var clinics = ViewBag.Clinics as List<MediQuick.Models.Clinic> ?? new(); }
+<style>
+.appt-wrap { max-width: 720px; margin: 40px auto; padding: 0 16px; }
+.appt-hero { background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%); color: white; border-radius: 16px 16px 0 0; padding: 28px 32px; }
+.appt-hero-icon { width: 52px; height: 52px; background: rgba(255,255,255,0.15); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 14px; }
+.appt-hero h1 { font-family: 'Inter', sans-serif; font-size: 1.4rem; font-weight: 700; margin: 0 0 4px; }
+.appt-body { background: white; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 16px 16px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+.form-control:focus, .form-select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+.btn-book { width:100%;padding:14px;background:#2563eb;color:white;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:8px; }
+.btn-book:hover { background:#1d4ed8;transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,235,0.3); }
+.field-validation-error { color: #dc2626; font-size: 0.82rem; margin-top: 4px; display: block; }
+.validation-summary-errors { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; }
+.validation-summary-errors ul { margin: 0; padding-left: 18px; }
+.validation-summary-errors li { color: #b91c1c; font-size: 0.875rem; }
+</style>
+
+<div class="appt-wrap">
+    <div class="appt-hero">
+        <div class="appt-hero-icon"><i class="bi bi-calendar-plus-fill"></i></div>
+        <h1>Book an Appointment</h1>
+        <p style="margin:0;opacity:0.85;font-size:0.9rem;">Request a visit at your nearest clinic in Polangui, Albay.</p>
+    </div>
+    <div class="appt-body">
+        @if (!ViewData.ModelState.IsValid) {
+            <div asp-validation-summary="All" class="validation-summary-errors"></div>
+        }
+        <form asp-action="Book" asp-controller="Appointments" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-4">
+                <label asp-for="ClinicId" class="form-label" style="font-weight:600;font-size:0.9rem;">Select Clinic <span style="color:#dc2626">*</span></label>
+                <select asp-for="ClinicId" class="form-select" id="clinicSelect" onchange="updateClinicInfo(this)">
+                    <option value="">— Choose a clinic —</option>
+                    @foreach (var c in clinics) {
+                        <option value="@c.Id" data-hours="@c.OperatingHours" data-contact="@c.ContactNumber" data-barangay="@c.Barangay">
+                            @c.Name — Brgy. @c.Barangay
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="ClinicId" class="field-validation-error"></span>
+                <div id="clinicInfo" style="display:none;margin-top:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;font-size:0.85rem;color:#1e40af;">
+                    <i class="bi bi-info-circle"></i> <span id="clinicHours"></span> &nbsp;|&nbsp; <span id="clinicContact"></span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="RequestedDate" class="form-label" style="font-weight:600;font-size:0.9rem;">Preferred Date <span style="color:#dc2626">*</span></label>
+                <input asp-for="RequestedDate" class="form-control" type="date"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                       value="@(Model.RequestedDate == default ? "" : Model.RequestedDate.ToString("yyyy-MM-dd"))" />
+                <div class="form-text"><i class="bi bi-info-circle"></i> Select today or a future date. The clinic will confirm your appointment.</div>
+                <span asp-validation-for="RequestedDate" class="field-validation-error"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Notes" class="form-label" style="font-weight:600;font-size:0.9rem;">Notes (Optional)</label>
+                <textarea asp-for="Notes" class="form-control" rows="3"
+                    placeholder="Describe your concern or reason for the visit…"></textarea>
+                <span asp-validation-for="Notes" class="field-validation-error"></span>
+            </div>
+
+            <div style="border-top:1px solid #f1f5f9;padding-top:24px;">
+                <button type="submit" class="btn-book">
+                    <i class="bi bi-calendar-check-fill"></i> Request Appointment
+                </button>
+                <div style="text-align:center;margin-top:12px;">
+                    <a href="/Appointments/MyAppointments" style="font-size:0.85rem;color:#94a3b8;text-decoration:none;">
+                        <i class="bi bi-arrow-left"></i> View my appointments
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+function updateClinicInfo(sel) {
+    var opt = sel.options[sel.selectedIndex];
+    var info = document.getElementById('clinicInfo');
+    if (sel.value) {
+        document.getElementById('clinicHours').textContent    = opt.dataset.hours || 'Hours not listed';
+        document.getElementById('clinicContact').textContent  = opt.dataset.contact || 'No contact';
+        info.style.display = 'block';
+    } else { info.style.display = 'none'; }
+}
+</script>
+}

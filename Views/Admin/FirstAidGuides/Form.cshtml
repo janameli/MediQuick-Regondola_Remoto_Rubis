@@ -1,0 +1,115 @@
+@model MediQuick.Models.FirstAidGuide
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; bool isEdit = Model.Id > 0; }
+
+<div class="mq-page-header">
+    <div>
+        <h1 class="mq-page-title"><i class="bi bi-@(isEdit ? "pencil" : "plus-circle")" style="color:var(--mq-green)"></i> @ViewData["Title"]</h1>
+        <p class="mq-page-subtitle"><a href="/Admin/FirstAidGuides" style="color:var(--mq-green);text-decoration:none;">First-Aid Guides</a> / @ViewData["Title"]</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        <div class="mq-card">
+            <div class="mq-card-body">
+                @if (!ViewData.ModelState.IsValid) {
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+                }
+                <form method="post" action="/Admin/FirstAidGuides/@(isEdit ? $"Edit/{Model.Id}" : "Create")" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+
+                    <div class="form-section-label"><i class="bi bi-info-circle"></i> Guide Information</div>
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label">Guide Title <span style="color:#dc2626">*</span></label>
+                        <input asp-for="Title" class="form-control" placeholder="e.g. How to Treat Burns" />
+                        <span asp-validation-for="Title" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Category" class="form-label">Category <span style="color:#dc2626">*</span></label>
+                        <select asp-for="Category" class="form-select">
+                            <option value="">— Select a category —</option>
+                            @foreach (var cat in (string[])ViewBag.Categories) {
+                                <option value="@cat" selected="@(Model.Category == cat ? "selected" : null)">@cat</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Category" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="form-section-label"><i class="bi bi-list-ol"></i> Step-by-Step Instructions</div>
+
+                    <div class="mb-3">
+                        <label asp-for="Steps" class="form-label">First-Aid Steps <span style="color:#dc2626">*</span></label>
+                        <textarea asp-for="Steps" class="form-control" rows="14"
+                            placeholder="List each step on a new line, e.g.:&#10;1. Remove the person from the source of heat immediately.&#10;2. Cool the burn under cool running water for 10 minutes.&#10;3. Do NOT apply ice or home remedies."></textarea>
+                        <div class="form-text"><i class="bi bi-info-circle"></i> Write one step per line. Steps will be displayed as a numbered list to users.</div>
+                        <span asp-validation-for="Steps" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="form-section-label"><i class="bi bi-image"></i> Image (Optional)</div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Upload Image</label>
+                        <input type="file" name="imageFile" class="form-control" accept="image/jpeg,image/png,image/webp" id="imageInput" onchange="previewImage(this)" />
+                        <div class="form-text">Accepted: JPG, PNG, WebP. Max 2MB.</div>
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl)) {
+                            <div style="margin-top:10px;">
+                                <img src="@Model.ImageUrl" alt="Current image" style="max-height:120px;border-radius:8px;border:1px solid #e2e8f0;" />
+                                <div style="font-size:0.78rem;color:var(--mq-muted);margin-top:4px;">Current image — upload a new one to replace.</div>
+                            </div>
+                        }
+                        <div id="preview" style="margin-top:10px;display:none;">
+                            <img id="previewImg" src="" alt="Preview" style="max-height:120px;border-radius:8px;border:1px solid #e2e8f0;" />
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:16px;border-top:1px solid #f1f5f9;">
+                        <a href="/Admin/FirstAidGuides" class="btn-mq btn-mq-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                        <button type="submit" class="btn-mq btn-mq-primary"><i class="bi bi-check-circle"></i> @(isEdit ? "Save Changes" : "Create Guide")</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="mq-card" style="background:var(--mq-green-light);border-color:var(--mq-green-mid);">
+            <div class="mq-card-body">
+                <h4 style="font-family:'Inter',sans-serif;font-size:0.9rem;font-weight:700;color:var(--mq-green-dark);margin-bottom:12px;"><i class="bi bi-lightbulb"></i> Writing Tips</h4>
+                <ul style="margin:0;padding-left:18px;font-size:0.85rem;color:var(--mq-muted);line-height:1.8;">
+                    <li>Write one step per line in the Steps field</li>
+                    <li>Use clear, simple language for emergencies</li>
+                    <li>Begin each step with an action verb</li>
+                    <li>Include when to seek professional help</li>
+                    <li>Keep steps concise and actionable</li>
+                </ul>
+            </div>
+        </div>
+        <div class="mq-card mt-3">
+            <div class="mq-card-body">
+                <h4 style="font-family:'Inter',sans-serif;font-size:0.9rem;font-weight:700;color:var(--mq-text);margin-bottom:12px;"><i class="bi bi-tags"></i> Categories</h4>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    @foreach (var cat in (string[])ViewBag.Categories) {
+                        <span class="mq-badge badge-confirmed" style="font-size:0.78rem;">@cat</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+function previewImage(input) {
+    var p = document.getElementById('preview');
+    var img = document.getElementById('previewImg');
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) { img.src = e.target.result; p.style.display = 'block'; };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+}

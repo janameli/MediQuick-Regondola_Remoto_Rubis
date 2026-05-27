@@ -1,0 +1,77 @@
+@* _Alert.cshtml — Flash message partial. Include in _Layout.cshtml just below <body> *@
+@if (TempData["Success"] != null)
+{
+    <div class="alert-flash alert-flash-success" role="alert" id="flashAlert">
+        <div class="alert-flash-inner">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+        <button type="button" class="alert-flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert-flash alert-flash-error" role="alert" id="flashAlert">
+        <div class="alert-flash-inner">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+        <button type="button" class="alert-flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+}
+@if (TempData["Info"] != null)
+{
+    <div class="alert-flash alert-flash-info" role="alert" id="flashAlert">
+        <div class="alert-flash-inner">
+            <i class="bi bi-info-circle-fill"></i>
+            <span>@TempData["Info"]</span>
+        </div>
+        <button type="button" class="alert-flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+}
+
+<style>
+.alert-flash {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    margin: 16px 24px 0;
+    font-family: 'Segoe UI', Calibri, sans-serif;
+    font-size: 0.925rem;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+    animation: slideDown 0.25s ease;
+}
+@@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.alert-flash-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+.alert-flash-error   { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+.alert-flash-info    { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+.alert-flash-inner   { display: flex; align-items: center; gap: 10px; }
+.alert-flash-inner i { font-size: 1.1rem; }
+.alert-flash-close   { background: none; border: none; cursor: pointer; padding: 2px 6px; border-radius: 6px; opacity: 0.6; transition: opacity 0.15s; color: inherit; }
+.alert-flash-close:hover { opacity: 1; background: rgba(0,0,0,0.06); }
+</style>
+
+<script>
+    // Auto-dismiss after 5 seconds
+    setTimeout(function () {
+        var el = document.getElementById('flashAlert');
+        if (el) {
+            el.style.transition = 'opacity 0.4s';
+            el.style.opacity = '0';
+            setTimeout(function() { if (el) el.remove(); }, 400);
+        }
+    }, 5000);
+</script>

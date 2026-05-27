@@ -1,0 +1,94 @@
+@model MediQuick.Models.Clinic
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; bool isEdit = Model.Id > 0; var barangays = ViewBag.Barangays as List<string> ?? new(); }
+
+<div class="mq-page-header">
+    <div>
+        <h1 class="mq-page-title"><i class="bi bi-hospital" style="color:var(--mq-green)"></i> @ViewData["Title"]</h1>
+        <p class="mq-page-subtitle"><a href="/Admin/Clinics" style="color:var(--mq-green);text-decoration:none;">Clinics</a> / @ViewData["Title"]</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        <div class="mq-card">
+            <div class="mq-card-body">
+                @if (!ViewData.ModelState.IsValid) { <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div> }
+                <form method="post" action="/Admin/Clinics/@(isEdit ? $"Edit/{Model.Id}" : "Create")">
+                    @Html.AntiForgeryToken()
+                    @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+
+                    <div class="form-section-label"><i class="bi bi-info-circle"></i> Clinic Information</div>
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label">Clinic Name <span style="color:#dc2626">*</span></label>
+                        <input asp-for="Name" class="form-control" placeholder="e.g. Nagas Barangay Health Center" />
+                        <span asp-validation-for="Name" class="field-validation-error"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Address" class="form-label">Full Address <span style="color:#dc2626">*</span></label>
+                        <input asp-for="Address" class="form-control" placeholder="e.g. Purok 1, Brgy. Nagas, Polangui, Albay" />
+                        <span asp-validation-for="Address" class="field-validation-error"></span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label asp-for="Barangay" class="form-label">Barangay <span style="color:#dc2626">*</span></label>
+                            <select asp-for="Barangay" class="form-select">
+                                <option value="">— Select barangay —</option>
+                                @foreach (var b in barangays) { <option value="@b" selected="@(Model.Barangay == b ? "selected" : null)">@b</option> }
+                            </select>
+                            <span asp-validation-for="Barangay" class="field-validation-error"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="ContactNumber" class="form-label">Contact Number <span style="color:#dc2626">*</span></label>
+                            <input asp-for="ContactNumber" class="form-control" placeholder="052-XXX-XXXX or 09XX" />
+                            <span asp-validation-for="ContactNumber" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="OperatingHours" class="form-label">Operating Hours</label>
+                        <input asp-for="OperatingHours" class="form-control" placeholder="e.g. Mon-Fri 8:00 AM – 5:00 PM" />
+                    </div>
+
+                    <div class="form-section-label"><i class="bi bi-geo-alt"></i> Map Coordinates</div>
+                    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:0.85rem;color:#92400e;">
+                        <i class="bi bi-lightbulb"></i> <strong>Tip:</strong> Right-click the clinic location on <a href="https://maps.google.com" target="_blank" style="color:#92400e;">Google Maps</a>, then click the coordinates to copy them.
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <label asp-for="Latitude" class="form-label">Latitude <span style="color:#dc2626">*</span></label>
+                            <input asp-for="Latitude" class="form-control" placeholder="e.g. 13.2941" step="any" />
+                            <span asp-validation-for="Latitude" class="field-validation-error"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="Longitude" class="form-label">Longitude <span style="color:#dc2626">*</span></label>
+                            <input asp-for="Longitude" class="form-control" placeholder="e.g. 123.4901" step="any" />
+                            <span asp-validation-for="Longitude" class="field-validation-error"></span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:16px;border-top:1px solid #f1f5f9;">
+                        <a href="/Admin/Clinics" class="btn-mq btn-mq-secondary"><i class="bi bi-arrow-left"></i> Cancel</a>
+                        <button type="submit" class="btn-mq btn-mq-primary"><i class="bi bi-check-circle"></i> @(isEdit ? "Save Changes" : "Add Clinic")</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="mq-card" style="background:var(--mq-green-light);border-color:var(--mq-green-mid);">
+            <div class="mq-card-body">
+                <h4 style="font-family:'Inter',sans-serif;font-size:0.9rem;font-weight:700;color:var(--mq-green-dark);margin-bottom:10px;"><i class="bi bi-geo-alt"></i> Finding Coordinates</h4>
+                <ol style="margin:0;padding-left:18px;font-size:0.83rem;color:var(--mq-muted);line-height:1.9;">
+                    <li>Open Google Maps in a browser</li>
+                    <li>Search for the clinic location</li>
+                    <li>Right-click on the exact location</li>
+                    <li>Click the coordinates shown at the top</li>
+                    <li>Paste latitude first, then longitude</li>
+                </ol>
+                <div style="margin-top:10px;font-size:0.78rem;color:var(--mq-muted);background:white;padding:8px 12px;border-radius:6px;">
+                    Polangui center approx: <br/><strong>Lat: 13.2897 / Lng: 123.4878</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

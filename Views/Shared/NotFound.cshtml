@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Page Not Found";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var code = Context.Request.Query["code"].ToString();
+    var is404 = string.IsNullOrEmpty(code) || code == "404";
+}
+<div style="max-width:520px;margin:80px auto;padding:0 16px;text-align:center;">
+    <div style="background:white;border:1px solid #e2e8f0;border-radius:20px;padding:52px 36px;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+        <div style="font-family:'Inter',sans-serif;font-size:5.5rem;font-weight:800;color:#e2e8f0;line-height:1;margin-bottom:8px;">
+            @(is404 ? "404" : (code ?? "Err"))
+        </div>
+        <div style="width:60px;height:60px;background:#fef9c3;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:1.6rem;color:#854d0e;">
+            <i class="bi bi-compass"></i>
+        </div>
+        <h1 style="font-family:'Inter',sans-serif;font-size:1.5rem;font-weight:800;color:#1e293b;margin-bottom:10px;">
+            @(is404 ? "Page Not Found" : "Something Went Wrong")
+        </h1>
+        <p style="color:#64748b;margin-bottom:28px;font-size:0.9rem;line-height:1.6;">
+            @(is404
+                ? "The page you're looking for doesn't exist, has been moved, or the link may be broken."
+                : "An unexpected error occurred. Please try again or contact the administrator.")
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="/" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:#16a34a;color:white;border-radius:9px;font-family:'Inter',sans-serif;font-weight:700;text-decoration:none;font-size:0.875rem;">
+                <i class="bi bi-house"></i> Return Home
+            </a>
+            <a href="/Guides" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:transparent;color:#16a34a;border:1.5px solid #16a34a;border-radius:9px;font-family:'Inter',sans-serif;font-weight:700;text-decoration:none;font-size:0.875rem;">
+                <i class="bi bi-journal-medical"></i> First-Aid Guides
+            </a>
+        </div>
+    </div>
+</div>

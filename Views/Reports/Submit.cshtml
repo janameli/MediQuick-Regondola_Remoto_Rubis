@@ -1,0 +1,123 @@
+@model MediQuick.Models.EmergencyReport
+@{ ViewData["Title"] = "Submit Emergency Report"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<style>
+.report-wrap { max-width: 720px; margin: 40px auto; padding: 0 16px; }
+.report-hero { background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%); color: white; border-radius: 16px 16px 0 0; padding: 28px 32px; }
+.report-hero-icon { width: 52px; height: 52px; background: rgba(255,255,255,0.15); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 14px; }
+.report-hero h1 { font-family: 'Inter', sans-serif; font-size: 1.4rem; font-weight: 700; margin: 0 0 4px; }
+.report-hero p  { margin: 0; opacity: 0.85; font-size: 0.9rem; }
+.report-body { background: white; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 16px 16px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+.form-control:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
+.btn-submit-report { width: 100%; padding: 14px; background: #dc2626; color: white; border: none; border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-submit-report:hover { background: #b91c1c; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(220,38,38,0.3); }
+.field-validation-error { color: #dc2626; font-size: 0.82rem; margin-top: 4px; display: block; }
+.validation-summary-errors { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; }
+.validation-summary-errors ul { margin: 0; padding-left: 18px; }
+.validation-summary-errors li { color: #b91c1c; font-size: 0.875rem; }
+.geo-status { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; margin-top: 8px; }
+.geo-status.detecting { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.geo-status.success   { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+.geo-status.error     { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+</style>
+
+<div class="report-wrap">
+    <div class="report-hero">
+        <div class="report-hero-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <h1>Submit Emergency Report</h1>
+        <p>Describe the emergency. Our health team will review and respond as soon as possible.</p>
+    </div>
+    <div class="report-body">
+        @if (!ViewData.ModelState.IsValid) {
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+        }
+        <form asp-action="Submit" asp-controller="Reports" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Latitude"  id="latField" />
+            <input type="hidden" asp-for="Longitude" id="lngField" />
+
+            <div class="mb-4">
+                <label asp-for="Description" class="form-label" style="font-weight:600;font-size:0.9rem;">
+                    Describe the Emergency <span style="color:#dc2626">*</span>
+                </label>
+                <textarea asp-for="Description" class="form-control" rows="6"
+                    placeholder="Describe what happened, who is affected, and what first-aid has already been given (if any)…"></textarea>
+                <span asp-validation-for="Description" class="field-validation-error"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="LocationName" class="form-label" style="font-weight:600;font-size:0.9rem;">
+                    Your Location <span style="color:#dc2626">*</span>
+                </label>
+                <input asp-for="LocationName" class="form-control"
+                    placeholder="e.g. Purok 3, Brgy. Nagas, Polangui, Albay" />
+                <span asp-validation-for="LocationName" class="field-validation-error"></span>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" style="font-weight:600;font-size:0.9rem;">GPS Coordinates (Optional)</label>
+                <div>
+                    <button type="button" id="geoBtn" onclick="detectLocation()"
+                        style="display:flex;align-items:center;gap:8px;padding:9px 18px;border:1.5px solid #e2e8f0;border-radius:8px;background:white;font-size:0.875rem;font-weight:600;cursor:pointer;color:#475569;transition:all 0.15s;">
+                        <i class="bi bi-geo-alt"></i> Detect My Location
+                    </button>
+                </div>
+                <div id="geoStatus" style="display:none;"></div>
+                <div class="form-text"><i class="bi bi-info-circle"></i> Optional — helps responders locate you faster. Requires location permission in your browser.</div>
+            </div>
+
+            <div style="border-top:1px solid #f1f5f9;padding-top:24px;">
+                <button type="submit" class="btn-submit-report">
+                    <i class="bi bi-send-fill"></i> Submit Emergency Report
+                </button>
+                <div style="text-align:center;margin-top:12px;">
+                    <a href="/Reports/MyReports" style="font-size:0.85rem;color:#94a3b8;text-decoration:none;">
+                        <i class="bi bi-arrow-left"></i> View my previous reports
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+function detectLocation() {
+    var btn    = document.getElementById('geoBtn');
+    var status = document.getElementById('geoStatus');
+    if (!navigator.geolocation) {
+        status.className = 'geo-status error';
+        status.innerHTML = '<i class="bi bi-x-circle"></i> Geolocation is not supported by your browser.';
+        status.style.display = 'flex';
+        return;
+    }
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Detecting…';
+    status.className = 'geo-status detecting';
+    status.innerHTML = '<i class="bi bi-arrow-repeat"></i> Getting your GPS coordinates…';
+    status.style.display = 'flex';
+
+    navigator.geolocation.getCurrentPosition(
+        function(pos) {
+            var lat = pos.coords.latitude.toFixed(6);
+            var lng = pos.coords.longitude.toFixed(6);
+            document.getElementById('latField').value = lat;
+            document.getElementById('lngField').value = lng;
+            status.className = 'geo-status success';
+            status.innerHTML = '<i class="bi bi-check-circle-fill"></i> Location detected: ' + lat + ', ' + lng;
+            btn.innerHTML = '<i class="bi bi-check-circle"></i> Location Detected';
+            btn.style.borderColor = '#bbf7d0';
+            btn.style.color = '#15803d';
+        },
+        function(err) {
+            status.className = 'geo-status error';
+            status.innerHTML = '<i class="bi bi-x-circle"></i> Could not detect location. You can still submit without coordinates.';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-geo-alt"></i> Try Again';
+        },
+        { timeout: 10000, maximumAge: 60000 }
+    );
+}
+</script>
+}

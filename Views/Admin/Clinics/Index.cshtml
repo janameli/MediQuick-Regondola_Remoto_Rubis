@@ -1,0 +1,65 @@
+@model List<MediQuick.Models.Clinic>
+@{ ViewData["Title"] = "Clinics"; Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+
+<div class="mq-page-header">
+    <div>
+        <h1 class="mq-page-title"><i class="bi bi-hospital" style="color:var(--mq-green)"></i> Clinics</h1>
+        <p class="mq-page-subtitle">@Model.Count clinic(s) in Polangui, Albay</p>
+    </div>
+    <a href="/Admin/Clinics/Create" class="btn-mq btn-mq-primary"><i class="bi bi-plus-circle"></i> Add Clinic</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <div style="flex:1;min-width:180px;">
+        <label class="form-label mb-1" style="font-size:0.78rem;">Search</label>
+        <input name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Search by name or address…" />
+    </div>
+    <div style="min-width:180px;">
+        <label class="form-label mb-1" style="font-size:0.78rem;">Barangay</label>
+        <select name="barangay" class="form-select form-select-sm">
+            <option value="">All Barangays</option>
+            @foreach (var b in (List<string>)ViewBag.Barangays) {
+                <option value="@b" selected="@(ViewBag.Barangay == b ? "selected" : null)">@b</option>
+            }
+        </select>
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:8px;">
+        <button type="submit" class="btn-mq btn-mq-primary btn-mq-sm"><i class="bi bi-search"></i> Filter</button>
+        <a href="/Admin/Clinics" class="btn-mq btn-mq-secondary btn-mq-sm"><i class="bi bi-x"></i> Clear</a>
+    </div>
+</form>
+
+<div class="mq-card">
+    <div style="overflow-x:auto;">
+        <table class="mq-table">
+            <thead><tr>
+                <th>Name</th><th>Barangay</th><th>Contact</th><th>Hours</th><th>Status</th><th style="text-align:right;">Actions</th>
+            </tr></thead>
+            <tbody>
+            @if (!Model.Any()) {
+                <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--mq-muted);">
+                    <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px;opacity:0.35"></i>No clinics found.
+                </td></tr>
+            }
+            @foreach (var c in Model) {
+                <tr>
+                    <td style="font-weight:500;color:var(--mq-text);">@c.Name</td>
+                    <td><span class="mq-badge badge-confirmed" style="font-size:0.75rem;">@c.Barangay</span></td>
+                    <td style="font-size:0.85rem;">@c.ContactNumber</td>
+                    <td style="font-size:0.82rem;color:var(--mq-muted);">@(c.OperatingHours ?? "—")</td>
+                    <td><span class="mq-badge @(c.IsActive ? "badge-active" : "badge-inactive")">@(c.IsActive ? "Active" : "Inactive")</span></td>
+                    <td style="text-align:right;">
+                        <div style="display:flex;gap:6px;justify-content:flex-end;">
+                            <a href="/Admin/Clinics/Edit/@c.Id" class="btn-mq btn-mq-secondary btn-mq-xs"><i class="bi bi-pencil"></i> Edit</a>
+                            <form method="post" action="/Admin/Clinics/Delete/@c.Id" style="display:inline" onsubmit="return confirm('Deactivate @c.Name?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-mq btn-mq-danger btn-mq-xs"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,198 @@
+@using MediQuick.Models
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var reports      = ViewBag.RecentReports      as List<EmergencyReport>    ?? new();
+    var appointments = ViewBag.RecentAppointments as List<AppointmentRequest> ?? new();
+}
+
+<div class="mq-page-header">
+    <div>
+        <h1 class="mq-page-title"><i class="bi bi-speedometer2" style="color:var(--mq-green)"></i> Dashboard</h1>
+        <p class="mq-page-subtitle">Welcome back — here's what's happening in MediQuick today.</p>
+    </div>
+    <div style="font-size:0.82rem;color:var(--mq-muted);background:white;padding:8px 14px;border-radius:8px;border:1px solid var(--mq-border);">
+        <i class="bi bi-calendar3"></i> @DateTime.Now.ToString("dddd, MMMM d, yyyy")
+    </div>
+</div>
+
+<!-- ── Metric Cards ────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-2">
+        <div class="metric-card">
+            <div class="metric-icon metric-icon-blue"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <div class="metric-value">@(ViewBag.TotalUsers ?? 0)</div>
+                <div class="metric-label">Total Users</div>
+                <div class="metric-trend up"><i class="bi bi-person-fill"></i> @(ViewBag.TotalPatients ?? 0) patients</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="metric-card">
+            <div class="metric-icon metric-icon-green"><i class="bi bi-journal-medical"></i></div>
+            <div>
+                <div class="metric-value">@(ViewBag.TotalGuides ?? 0)</div>
+                <div class="metric-label">First-Aid Guides</div>
+                <div class="metric-trend up"><i class="bi bi-check-circle"></i> Active guides</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="metric-card">
+            <div class="metric-icon metric-icon-green"><i class="bi bi-hospital-fill"></i></div>
+            <div>
+                <div class="metric-value">@(ViewBag.ActiveClinics ?? 0)</div>
+                <div class="metric-label">Active Clinics</div>
+                <div class="metric-trend up"><i class="bi bi-geo-alt"></i> Polangui</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="metric-card">
+            <div class="metric-icon metric-icon-amber"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <div>
+                <div class="metric-value">@(ViewBag.PendingReports ?? 0)</div>
+                <div class="metric-label">Pending Reports</div>
+                <div class="metric-trend warn"><i class="bi bi-clock"></i> Need review</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="metric-card">
+            <div class="metric-icon metric-icon-purple"><i class="bi bi-calendar-check-fill"></i></div>
+            <div>
+                <div class="metric-value">@(ViewBag.PendingAppts ?? 0)</div>
+                <div class="metric-label">Pending Appts</div>
+                <div class="metric-trend warn"><i class="bi bi-clock"></i> Awaiting action</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Quick Actions ───────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="mq-card">
+            <div class="mq-card-body" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <span style="font-family:'Inter',sans-serif;font-size:0.8rem;font-weight:700;color:var(--mq-muted);text-transform:uppercase;letter-spacing:0.06em;margin-right:8px;">Quick Actions</span>
+                <a href="/Admin/FirstAidGuides/Create" class="btn-mq btn-mq-primary btn-mq-sm"><i class="bi bi-plus-circle"></i> New Guide</a>
+                <a href="/Admin/Clinics/Create" class="btn-mq btn-mq-secondary btn-mq-sm"><i class="bi bi-plus-circle"></i> Add Clinic</a>
+                <a href="/Admin/Reports?status=Pending" class="btn-mq btn-mq-secondary btn-mq-sm"><i class="bi bi-exclamation-triangle"></i> View Pending Reports</a>
+                <a href="/Admin/Appointments?status=Pending" class="btn-mq btn-mq-secondary btn-mq-sm"><i class="bi bi-calendar-check"></i> Pending Appointments</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Recent Tables ───────────────────────────────────────────────── -->
+<div class="row g-3">
+    <!-- Emergency Reports -->
+    <div class="col-12 col-xxl-6">
+        <div class="mq-card">
+            <div class="mq-card-header">
+                <h3><i class="bi bi-exclamation-triangle" style="color:#d97706"></i> Recent Emergency Reports</h3>
+                <a href="/Admin/Reports" class="btn-mq btn-mq-secondary btn-mq-xs">View All</a>
+            </div>
+            @if (reports.Count == 0)
+            {
+                <div class="mq-card-body" style="text-align:center;padding:40px;color:var(--mq-muted);">
+                    <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px;opacity:0.4"></i>
+                    No emergency reports yet.
+                </div>
+            }
+            else
+            {
+                <div style="overflow-x:auto;">
+                    <table class="mq-table">
+                        <thead>
+                            <tr>
+                                <th>Reporter</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in reports)
+                            {
+                                <tr>
+                                    <td style="font-weight:500;color:var(--mq-text)">@(r.User?.FullName ?? "—")</td>
+                                    <td style="max-width:200px;">
+                                        <span title="@r.Description">
+                                            @(r.Description.Length > 60 ? r.Description[..60] + "…" : r.Description)
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="mq-badge @(r.Status == "Pending" ? "badge-pending" : "badge-resolved")">
+                                            <i class="bi @(r.Status == "Pending" ? "bi-clock" : "bi-check-circle")"></i>
+                                            @r.Status
+                                        </span>
+                                    </td>
+                                    <td style="white-space:nowrap;font-size:0.82rem;">@r.ReportedAt.ToLocalTime().ToString("MMM d, h:mm tt")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Appointment Requests -->
+    <div class="col-12 col-xxl-6">
+        <div class="mq-card">
+            <div class="mq-card-header">
+                <h3><i class="bi bi-calendar-check" style="color:#2563eb"></i> Recent Appointment Requests</h3>
+                <a href="/Admin/Appointments" class="btn-mq btn-mq-secondary btn-mq-xs">View All</a>
+            </div>
+            @if (appointments.Count == 0)
+            {
+                <div class="mq-card-body" style="text-align:center;padding:40px;color:var(--mq-muted);">
+                    <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:8px;opacity:0.4"></i>
+                    No appointment requests yet.
+                </div>
+            }
+            else
+            {
+                <div style="overflow-x:auto;">
+                    <table class="mq-table">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Clinic</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in appointments)
+                            {
+                                <tr>
+                                    <td style="font-weight:500;color:var(--mq-text)">@(a.User?.FullName ?? "—")</td>
+                                    <td style="font-size:0.85rem;">@(a.Clinic?.Name ?? "—")</td>
+                                    <td style="white-space:nowrap;font-size:0.82rem;">@a.RequestedDate.ToString("MMM d, yyyy")</td>
+                                    <td>
+                                        @{
+                                            var bc = a.Status switch {
+                                                "Confirmed" => "badge-confirmed",
+                                                "Cancelled" => "badge-cancelled",
+                                                _           => "badge-pending"
+                                            };
+                                            var bi = a.Status switch {
+                                                "Confirmed" => "bi-check-circle",
+                                                "Cancelled" => "bi-x-circle",
+                                                _           => "bi-clock"
+                                            };
+                                        }
+                                        <span class="mq-badge @bc"><i class="bi @bi"></i> @a.Status</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
